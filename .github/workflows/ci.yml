@@ -65,7 +65,7 @@ jobs:
           persist-credentials: false
       - name: Gitleaks
         continue-on-error: true
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         with:
           args: detect --no-banner -v --redact --report-format=json --report-path gitleaks.json
       - name: Upload gitleaks report
