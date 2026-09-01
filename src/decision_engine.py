@@ -1,4 +1,4 @@
-from src.risk_rules import scan_risk
+from risk_rules import scan_risk
 
 
 def compute_risk_score(hits: dict):

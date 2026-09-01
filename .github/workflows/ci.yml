@@ -13,4 +13,4 @@ jobs:
   ci:
     uses: RoastedHawk/.github/.github/workflows/python-ci.yml@main
     with:
-      cov-threshold: '0'
+      cov-threshold: '50'

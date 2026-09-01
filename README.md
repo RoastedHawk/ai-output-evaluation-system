@@ -84,3 +84,14 @@ Converts rule signals into:
   },
   "next_action": "block"
 }
+```
+
+## CLI
+
+Run an evaluation from the command line:
+
+```bash
+PYTHONPATH=src python -m cli "This product offers instant wealth with no risk."
+```
+
+Outputs a JSON decision with risk score and next action.
