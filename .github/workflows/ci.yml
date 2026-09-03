@@ -9,7 +9,10 @@ on:
 permissions:
   contents: read
 
+jobs:
+  ci:
+    uses: RoastedHawk/.github/.github/workflows/python-ci.yml@main
     permissions:
       contents: write
     with:
-      cov-threshold: '50'
+      cov-threshold: "50"
