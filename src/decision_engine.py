@@ -37,6 +37,6 @@ def evaluate_output(text: str):
             "REJECT": "block",
             "REVIEW": "send_to_human",
             "REWRITE": "regenerate",
-            "APPROVE": "publish"
-        }[decision]
+            "APPROVE": "publish",
+        }[decision],
     }

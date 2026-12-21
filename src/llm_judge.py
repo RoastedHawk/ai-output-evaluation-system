@@ -16,7 +16,4 @@ def simulated_llm_judge(text: str):
 
     llm_risk_hint = len(signals) * 40
 
-    return {
-        "semantic_signals": signals,
-        "llm_risk_hint": llm_risk_hint
-    }
+    return {"semantic_signals": signals, "llm_risk_hint": llm_risk_hint}

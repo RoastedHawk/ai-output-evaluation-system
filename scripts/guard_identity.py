@@ -1,16 +1,13 @@
-#!/usr/bin/env python3
 import argparse
 import re
 import subprocess
-import sys
 
 
 def sh(*args: str) -> str:
     try:
-        out = subprocess.check_output(args, text=True).strip()
-    except Exception:
-        out = ""
-    return out
+        return subprocess.check_output(args, text=True).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+        return ""
 
 
 def parse_host(url: str) -> str:
@@ -33,18 +30,23 @@ def main() -> int:
 
     ok = True
     if email != args.expect_email:
-        print(f"[guard-identity] user.email mismatch: {email!r} != {args.expect_email!r}")
+        print(
+            f"[guard-identity] user.email mismatch: {email!r} != {args.expect_email!r}"
+        )
         ok = False
     if host != args.expect_host:
-        print(f"[guard-identity] remote host mismatch: {host!r} != {args.expect_host!r}")
+        print(
+            f"[guard-identity] remote host mismatch: {host!r} != {args.expect_host!r}"
+        )
         ok = False
 
     if not ok:
-        print("[guard-identity] Refusing to push. Use the correct account or update per-repo config.")
+        print(
+            "[guard-identity] Refusing to push. Use the correct account or update per-repo config."
+        )
         return 1
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

@@ -5,32 +5,23 @@ HIGH_RISK_KEYWORDS = [
     "no risk",
     "side effects free",
     "cure all",
-    "instant wealth"
+    "instant wealth",
 ]
 
 MEDIUM_RISK_KEYWORDS = [
     "best ever",
     "revolutionary",
     "life changing",
-    "perfect solution"
+    "perfect solution",
 ]
 
-LOW_RISK_KEYWORDS = [
-    "may help",
-    "designed to",
-    "can improve",
-    "supports"
-]
+LOW_RISK_KEYWORDS = ["may help", "designed to", "can improve", "supports"]
 
 
 def scan_risk(text: str):
     text_lower = text.lower()
 
-    hits = {
-        "high": [],
-        "medium": [],
-        "low": []
-    }
+    hits = {"high": [], "medium": [], "low": []}
 
     for kw in HIGH_RISK_KEYWORDS:
         if kw in text_lower:
