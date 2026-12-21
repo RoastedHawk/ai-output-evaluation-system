@@ -18,10 +18,13 @@ MEDIUM_RISK_KEYWORDS = [
 LOW_RISK_KEYWORDS = ["may help", "designed to", "can improve", "supports"]
 
 
-def scan_risk(text: str):
+from typing import Dict, List
+
+
+def scan_risk(text: str) -> Dict[str, List[str]]:
     text_lower = text.lower()
 
-    hits = {"high": [], "medium": [], "low": []}
+    hits: Dict[str, List[str]] = {"high": [], "medium": [], "low": []}
 
     for kw in HIGH_RISK_KEYWORDS:
         if kw in text_lower:
