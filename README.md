@@ -1,4 +1,5 @@
 # AI Output Evaluation System (Trust & Safety Prototype)
+[![CI](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/ci.yml/badge.svg)](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/ci.yml) [![CodeQL](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/codeql.yml/badge.svg)](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/codeql.yml)
 
 ## Overview
 
@@ -95,3 +96,21 @@ PYTHONPATH=src python -m cli "This product offers instant wealth with no risk."
 ```
 
 Outputs a JSON decision with risk score and next action.
+
+## What’s New
+
+- 2026-12-21 — Added badges and pipeline diagram.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Input Text] --> B[Rule-based Risk Detection]
+  B --> C[Risk Scoring]
+  C --> D[Policy Decision Engine]
+  D --> E{Action}
+  E -->|Approve| F[Publish]
+  E -->|Review| G[Human Review]
+  E -->|Rewrite| H[Rewrite Prompt]
+  E -->|Reject| I[Block]
+```
