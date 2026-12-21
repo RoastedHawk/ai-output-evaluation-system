@@ -1,5 +1,6 @@
 # AI Output Evaluation System (Trust & Safety Prototype)
 [![CI](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/ci.yml/badge.svg)](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/ci.yml) [![CodeQL](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/codeql.yml/badge.svg)](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/codeql.yml)
+![coverage](docs/coverage.svg)
 
 ## Overview
 
@@ -114,3 +115,12 @@ flowchart LR
   E -->|Rewrite| H[Rewrite Prompt]
   E -->|Reject| I[Block]
 ```
+
+## How CI & Badges Work
+- CI runs tests with coverage and uploads `coverage.xml`.
+- A dedicated job generates `docs/coverage.svg` and commits it (so the README badge shows real coverage).
+- CodeQL runs on pushes and PRs; code scanning is enabled to publish alerts.
+
+## Security & Scanning
+- CodeQL (SAST) is configured; Dependabot monitors Actions and pip.
+- No secrets are stored in the repo; sample data only.
