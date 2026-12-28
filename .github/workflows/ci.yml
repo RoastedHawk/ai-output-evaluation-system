@@ -45,7 +45,7 @@ jobs:
           mkdir -p docs
           coverage-badge -i coverage/coverage.xml -o docs/coverage.svg
       - name: PR with badge update
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v8
         with:
           commit-message: "docs(badge): refresh coverage.svg [skip ci]"
           title: "docs(badge): refresh coverage"
