@@ -71,25 +71,12 @@ jobs:
       - name: Generate coverage badge
         run: |
           mkdir -p docs
-          python - << 'PY'
-import xml.etree.ElementTree as ET
-from pathlib import Path
-xml_path = Path('coverage/coverage.xml')
-label = 'unknown'
-color = '#9f9f9f'
-if xml_path.exists():
-    try:
-        root = ET.parse(xml_path).getroot()
-        rate = root.attrib.get('line-rate') or '0'
-        pct = int(round(float(rate) * 100))
-        label = f'{pct}%'
-        color = '#3c1' if pct >= 80 else ('#dfb317' if pct >= 50 else '#e05d44')
-    except Exception:
-        pass
-svg = f'''<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"20\" role=\"img\" aria-label=\"coverage: {label}\"><title>coverage: {label}</title><linearGradient id=\"s\" x2=\"0\" y2=\"100%\"><stop offset=\"0\" stop-color=\"#bbb\" stop-opacity=\".1\"/><stop offset=\"1\" stop-opacity=\".1\"/></linearGradient><mask id=\"a\"><rect width=\"120\" height=\"20\" rx=\"3\" fill=\"#fff\"/></mask><g mask=\"url(#a)\"><rect width=\"60\" height=\"20\" fill=\"#555\"/><rect x=\"60\" width=\"60\" height=\"20\" fill=\"{color}\"/><rect width=\"120\" height=\"20\" fill=\"url(#s)\"/></g><g fill=\"#fff\" text-anchor=\"middle\" font-family=\"DejaVu Sans,Verdana,Geneva,sans-serif\" font-size=\"11\"><text x=\"30\" y=\"15\" fill=\"#010101\" fill-opacity=\".3\">coverage</text><text x=\"30\" y=\"14\">coverage</text><text x=\"90\" y=\"15\" fill=\"#010101\" fill-opacity=\".3\">{label}</text><text x=\"90\" y=\"14\">{label}</text></g></svg>'''
-Path('docs/coverage.svg').write_text(svg)
-print('Wrote docs/coverage.svg with label', label)
-PY
+          if [ -f coverage/coverage.xml ]; then
+            python -m pip install --quiet coverage-badge setuptools
+            coverage-badge -o docs/coverage.svg -f coverage/coverage.xml || true
+          else
+            printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="20" role="img" aria-label="coverage: unknown"><title>coverage: unknown</title><linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><mask id="a"><rect width="120" height="20" rx="3" fill="#fff"/></mask><g mask="url(#a)"><rect width="60" height="20" fill="#555"/><rect x="60" width="60" height="20" fill="#9f9f9f"/><rect width="120" height="20" fill="url(#s)"/></g><g fill="#fff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11"><text x="30" y="15" fill="#010101" fill-opacity=".3">coverage</text><text x="30" y="14">coverage</text><text x="90" y="15" fill="#010101" fill-opacity=".3">unknown</text><text x="90" y="14">unknown</text></g></svg>' > docs/coverage.svg
+          fi
       - name: Commit coverage badge
         uses: EndBug/add-and-commit@v9
         continue-on-error: true
