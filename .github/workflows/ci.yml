@@ -1,89 +1,55 @@
 name: CI
-
 on:
-  push:
-    branches: [ main ]
+  push: { branches: [ main ] }
   pull_request:
-    branches: [ main ]
-
-permissions:
-  contents: read
-
+permissions: { contents: read }
 jobs:
   tests:
+    name: tests (py312)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install dev tools
+        with: { python-version: "3.12", cache: pip }
+      - name: Install deps
         run: |
-          python -m pip install --upgrade pip setuptools wheel
-          pip install pytest pytest-cov ruff black mypy
-      - name: Lint (ruff)
-        continue-on-error: true
-        run: ruff check src scripts tests
-      - name: Format check (black)
-        continue-on-error: true
-        run: black --check src scripts tests
-      - name: Type check (mypy)
-        continue-on-error: true
-        run: mypy src
+          python -m pip install -U pip
+          [ -f requirements.txt ] && pip install -r requirements.txt
+          [ -f requirements-dev.txt ] && pip install -r requirements-dev.txt
+          pip install pytest pytest-cov coverage-badge
+          if [ -f pyproject.toml ] || [ -f setup.cfg ] || [ -f setup.py ]; then pip install -e .; fi
       - name: Test + coverage
-        env:
-          PYTHONPATH: ${{ github.workspace }}/src
         run: |
-          pytest -q --cov=src --cov-report=xml:coverage/coverage.xml --cov-report=term-missing
-      - name: Upload coverage xml
+          mkdir -p coverage
+          COV_TARGET=src; [ -d src ] || COV_TARGET=.
+          pytest -q --cov="$COV_TARGET" --cov-report=xml:coverage/coverage.xml --cov-report=term-missing
+      - name: Upload coverage.xml
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-xml
           path: coverage/coverage.xml
-
   coverage-badge:
-    if: always()
     needs: tests
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    permissions: { contents: write, pull-requests: write }
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Download coverage xml (from tests)
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          name: coverage-xml
-          path: coverage
+      - uses: actions/download-artifact@v4
+        with: { name: coverage-xml, path: coverage }
       - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Generate coverage if missing
-        env:
-          PYTHONPATH: ${{ github.workspace }}/src
+        with: { python-version: "3.12" }
+      - name: Build badge
         run: |
-          if [ ! -f coverage/coverage.xml ]; then
-            python -m pip install --upgrade pip
-            pip install pytest pytest-cov
-            pytest -q --cov=src --cov-report=xml:coverage/coverage.xml || true
-          fi
-      - name: Generate coverage badge
-        run: |
+          python -m pip install -U coverage-badge
           mkdir -p docs
-          if [ -f coverage/coverage.xml ]; then
-            python -m pip install --quiet coverage-badge setuptools
-            coverage-badge -o docs/coverage.svg -f coverage/coverage.xml || true
-          else
-            printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="20" role="img" aria-label="coverage: unknown"><title>coverage: unknown</title><linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><mask id="a"><rect width="120" height="20" rx="3" fill="#fff"/></mask><g mask="url(#a)"><rect width="60" height="20" fill="#555"/><rect x="60" width="60" height="20" fill="#9f9f9f"/><rect width="120" height="20" fill="url(#s)"/></g><g fill="#fff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11"><text x="30" y="15" fill="#010101" fill-opacity=".3">coverage</text><text x="30" y="14">coverage</text><text x="90" y="15" fill="#010101" fill-opacity=".3">unknown</text><text x="90" y="14">unknown</text></g></svg>' > docs/coverage.svg
-          fi
-      - name: Commit coverage badge
-        uses: EndBug/add-and-commit@v9
-        continue-on-error: true
+          coverage-badge -i coverage/coverage.xml -o docs/coverage.svg
+      - name: PR with badge update
+        uses: peter-evans/create-pull-request@v6
         with:
-          add: 'docs/coverage.svg'
-          message: 'docs: update coverage badge [skip ci]'
+          commit-message: "docs(badge): refresh coverage.svg [skip ci]"
+          title: "docs(badge): refresh coverage"
+          body: "Automated update of docs/coverage.svg"
+          branch: ci/update-coverage-badge
+          add-paths: |
+            docs/coverage.svg
