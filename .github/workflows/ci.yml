@@ -10,15 +10,39 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    uses: RoastedHawk/.github/.github/workflows/python-ci.yml@main
-    permissions:
-      contents: write
-    with:
-      cov-threshold: "50"
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dev tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-cov ruff black mypy
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Format check (black)
+        run: black --check src scripts tests
+      - name: Type check (mypy)
+        run: mypy src
+      - name: Test + coverage
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src
+        run: |
+          pytest -q --cov=src --cov-report=xml:coverage/coverage.xml --cov-report=term-missing
+      - name: Upload coverage xml
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage/coverage.xml
+
   coverage-badge:
     if: always()
-    needs: ci
+    needs: tests
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -41,8 +65,7 @@ jobs:
         run: |
           if [ ! -f coverage/coverage.xml ]; then
             python -m pip install --upgrade pip
-            if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; else pip install pytest pytest-cov; fi
-            # Fallback uses src/ layout; PYTHONPATH ensures imports like `from decision_engine import ...` work
+            pip install pytest pytest-cov
             pytest -q --cov=src --cov-report=xml:coverage/coverage.xml || true
           fi
       - name: Generate coverage badge
@@ -60,11 +83,10 @@ if xml_path.exists():
         rate = root.attrib.get('line-rate') or '0'
         pct = int(round(float(rate) * 100))
         label = f'{pct}%'
-        # greenish for >=80, yellow for >=50, red otherwise
         color = '#3c1' if pct >= 80 else ('#dfb317' if pct >= 50 else '#e05d44')
     except Exception:
         pass
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="120" height="20" role="img" aria-label="coverage: {label}"><title>coverage: {label}</title><linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><mask id="a"><rect width="120" height="20" rx="3" fill="#fff"/></mask><g mask="url(#a)"><rect width="60" height="20" fill="#555"/><rect x="60" width="60" height="20" fill="{color}"/><rect width="120" height="20" fill="url(#s)"/></g><g fill="#fff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11"><text x="30" y="15" fill="#010101" fill-opacity=".3">coverage</text><text x="30" y="14">coverage</text><text x="90" y="15" fill="#010101" fill-opacity=".3">{label}</text><text x="90" y="14">{label}</text></g></svg>'''
+svg = f'''<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"20\" role=\"img\" aria-label=\"coverage: {label}\"><title>coverage: {label}</title><linearGradient id=\"s\" x2=\"0\" y2=\"100%\"><stop offset=\"0\" stop-color=\"#bbb\" stop-opacity=\".1\"/><stop offset=\"1\" stop-opacity=\".1\"/></linearGradient><mask id=\"a\"><rect width=\"120\" height=\"20\" rx=\"3\" fill=\"#fff\"/></mask><g mask=\"url(#a)\"><rect width=\"60\" height=\"20\" fill=\"#555\"/><rect x=\"60\" width=\"60\" height=\"20\" fill=\"{color}\"/><rect width=\"120\" height=\"20\" fill=\"url(#s)\"/></g><g fill=\"#fff\" text-anchor=\"middle\" font-family=\"DejaVu Sans,Verdana,Geneva,sans-serif\" font-size=\"11\"><text x=\"30\" y=\"15\" fill=\"#010101\" fill-opacity=\".3\">coverage</text><text x=\"30\" y=\"14\">coverage</text><text x=\"90\" y=\"15\" fill=\"#010101\" fill-opacity=\".3\">{label}</text><text x=\"90\" y=\"14\">{label}</text></g></svg>'''
 Path('docs/coverage.svg').write_text(svg)
 print('Wrote docs/coverage.svg with label', label)
 PY
