@@ -2,6 +2,13 @@
 [![CI](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/ci.yml/badge.svg)](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/ci.yml) [![CodeQL](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/codeql.yml/badge.svg)](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/codeql.yml)
 ![coverage](docs/coverage.svg)
 
+## At a Glance
+
+- Purpose: explainable, portfolio‑ready Trust & Safety evaluator for AI text.
+- Signals: rule hits → risk score → decision → next action.
+- Status: CI green, CodeQL enabled, coverage tracked.
+- Demo: run the CLI once and read the JSON decision.
+
 ## Overview
 
 This project simulates a Trust & Safety evaluation system used in platforms like e-commerce, marketplaces, and AI content moderation systems.
@@ -97,6 +104,14 @@ PYTHONPATH=src python -m cli "This product offers instant wealth with no risk."
 ```
 
 Outputs a JSON decision with risk score and next action.
+
+## Quickstart
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt  # none required for demo; pytest for tests
+PYTHONPATH=src python -m cli "This may help and can improve workflows."
+```
 
 ## What’s New
 
