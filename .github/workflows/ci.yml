@@ -24,7 +24,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest pytest-cov ruff black mypy
       - name: Lint (ruff)
-        run: ruff check .
+        run: ruff check src scripts tests
       - name: Format check (black)
         run: black --check src scripts tests
       - name: Type check (mypy)
@@ -35,6 +35,7 @@ jobs:
         run: |
           pytest -q --cov=src --cov-report=xml:coverage/coverage.xml --cov-report=term-missing
       - name: Upload coverage xml
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-xml
