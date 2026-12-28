@@ -1,3 +1,8 @@
+[![CI](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/ci.yml)
+[![Coverage](https://raw.githubusercontent.com/RoastedHawk/ai-output-evaluation-system/main/docs/coverage.svg)](./docs/coverage.svg)
+[![CodeQL](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/codeql.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+
 # AI Output Evaluation System (Trust & Safety Prototype)
 [![CI](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/ci.yml/badge.svg)](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/ci.yml) [![CodeQL](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/codeql.yml/badge.svg)](https://github.com/RoastedHawk/ai-output-evaluation-system/actions/workflows/codeql.yml)
 ![coverage](docs/coverage.svg)
